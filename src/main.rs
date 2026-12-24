@@ -83,11 +83,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let url_hex = hex::encode(url.as_bytes());
     let roblox_hex = hex::encode("roblox.com");
-    let start_time = Instant::now();
-    let mut file_data = fs::read(file_path)?;
 
-    utilities::replace_hex(&mut file_data, &roblox_hex, &url_hex, verbose)?;
+let url_hex1 = utf16(url);
+let roblox_hex1 = utf16("roblox.com");
+let start_time = Instant::now();
+let mut file_data = fs::read(file_path)?;
 
+utilities::replace_hex(&mut file_data, &roblox_hex, &url_hex, verbose)?;
+    
+utilities::replace_hex(&mut file_data, &roblox_hex1, &url_hex1, verbose)?;
     if !bootstrapper {
         if !Path::new("rbxsig_blob.txt").exists() {
             println!("Generating certificate...");
@@ -137,7 +141,14 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     Ok(())
 }
-
+fn utf16(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() * 4);
+    for unit in s.encode_utf16() {
+        let bytes = unit.to_le_bytes();
+        out.push_str(&hex::encode(bytes));
+    }
+    out
+}
 fn read_public_key(file_name: &str) -> Result<String, Box<dyn std::error::Error>> {
     let public_key_blob = std::fs::read_to_string(file_name)?;
     let public_key_hex = hex::encode(public_key_blob);
